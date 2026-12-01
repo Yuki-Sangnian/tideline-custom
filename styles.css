@@ -4315,4 +4315,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 /* 复盘「日」：这一天什么都没记时，整页印一句水印 */
 .compass-root #review .log-day.is-blank-day > *:not(.log-watermark){position:relative;z-index:1}
 .compass-root #review .log-day .log-watermark{position:sticky;top:0;height:0;overflow:visible;z-index:0;pointer-events:none;user-select:none}
-.compass-root #review .log-day .log-watermark span{position:absolute;left:0;right:0;top:250px;text-align:center;transform:rotate(-7deg);font-family:var(--review-handwriting,"Xingkai SC","STXingkai","Kaiti SC",cursive);font-size:34px;line-height:1.5;letter-spacing:.12em;color:var(--ink);opacity:.14;white-space:nowrap}
+.compass-root #review .log-day .log-watermark span{position:absolute;left:4%;right:4%;top:240px;display:flex;flex-direction:column;gap:2px;transform:rotate(-7deg);font-family:var(--review-handwriting,"Xingkai SC","STXingkai","Kaiti SC",cursive);font-size:32px;line-height:1.5;letter-spacing:.1em;color:var(--ink);opacity:.14;white-space:nowrap}
+.compass-root #review .log-day .log-watermark span b{font-weight:400;display:block}
+.compass-root #review .log-day .log-watermark span b:first-child{align-self:flex-start;margin-left:2%}
+.compass-root #review .log-day .log-watermark span b:last-child{align-self:flex-end;margin-right:4%}
