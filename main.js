@@ -10893,7 +10893,7 @@ function reviewPage(a2) {
     const edit = (kind,label) => `<button type="button" class="review-day-edit" data-review-edit="${kind}" data-review-date="${esc2(r.date)}" aria-label="修改${label}" title="修改${label}">修改</button>`;
     const head = `<div class="log-page-head"><div class="log-date">${fmt(r.date)}</div><span class="log-weekday">${weekday2(r.date)}</span></div>`;
     // 这一天什么都没有记（没完成任务、没记习惯 / 评分 / 睡眠 / 投入 / 随手记 / 成就 / 感恩）：整页印一句淡淡的水印
-    const blankDay = !r.done.length && r.habits.every((v2) => v2 == null) && r.questions.every((v2) => v2 == null) && r.sleepHours == null && !r.sleepStart && !r.investments.length && !r.journal.length && !r.achievements.length && !r.gratitude.length;
+    const blankDay = dayIsBlank(r);
     const blankText = r.date >= d.clock.date ? ["\u4ECA\u5929\u8FD8\u6CA1\u6709", "\u7559\u4E0B\u8BB0\u53F7"] : ["\u8FD9\u4E00\u5929\u98CE\u5E73\u6D6A\u9759\uFF0C", "\u6CA1\u6709\u7559\u4E0B\u822A\u8FF9"];
     const left = `<div class="log-right log-scroll log-day${blankDay ? " is-blank-day" : ""}">${blankDay ? `<div class="log-watermark" aria-hidden="true"><span><b>${blankText[0]}</b><b>${blankText[1]}</b></span></div>` : ""}${head}
  <section class="log-sec"><h4>${G3("route")}<span>\u822A\u8FF9</span><small class="mono">\u5B8C\u6210 ${r.done.length} / ${total}</small></h4><div class="log-trail" role="img" aria-label="\u5B8C\u6210 ${r.done.length} \u4EF6\uFF0C\u5171 ${total} \u4EF6">${svg3(trail, 330, 22)}</div><div class="log-trail-names">${r.done.map((t) => B3("open-object", t.id, esc2(t.title), "\u6253\u5F00\u4EFB\u52A1 " + t.title, 'data-kind="task"')).join("")}</div></section>
@@ -10943,7 +10943,7 @@ function reviewPage(a2) {
  <div class="week-habits wk-habits" style="--habit-columns:${d.habits.length}" aria-label="每日习惯和睡眠">${d.habits.map((h,j) => `<span class="weekly-habit-result" title="${esc2(h.name)}">${habitMark(r.habits[j])}</span>`).join("")}<span class="weekly-sleep-result mono" title="睡眠时长">${r.sleepHours == null ? "—" : Number(r.sleepHours.toFixed(1))+"h"}</span></div>
  <div class="week-question wk-state" aria-label="\u5F53\u65E5\u72B6\u6001 ${sc2 === null ? "\u672A\u8BB0\u5F55" : sc2.toFixed(1)}">${sc2 === null ? '<span class="wk-none">\u2014</span>' : svg3(spark, 44, 18) + `<span class="mono">${sc2.toFixed(1)}</span>`}</div></div>`;
     }).join("");
-    const past = days2.filter((r) => r.date <= d.clock.date), hab = past.flatMap((r) => r.habits).filter((v2) => v2 !== null), sc = scores.filter((v2) => v2 !== null), avg = sc.length ? (sc.reduce((x2, y2) => x2 + y2, 0) / sc.length).toFixed(1) : "\u2014";
+    const past = days2.filter((r) => r.date <= d.clock.date && !dayIsBlank(r)), hab = past.flatMap((r) => r.habits).filter((v2) => v2 !== null), sc = scores.filter((v2) => v2 !== null), avg = sc.length ? (sc.reduce((x2, y2) => x2 + y2, 0) / sc.length).toFixed(1) : "\u2014";
     const sleepDays = past.filter(r => r.sleepHours != null);
     const sleepAvg = sleepDays.length ? (sleepDays.reduce((n,r)=>n+r.sleepHours,0)/sleepDays.length).toFixed(1)+"h" : "—";
     const sum = `<div class="week-sum"><span>平均睡眠 <b class="mono">${sleepAvg}</b></span><span>\u672C\u5468\u81F3\u4ECA</span><span><b class="mono">${past.reduce((x2, r) => x2 + r.done.length, 0)}</b> \u4EF6\u5B8C\u6210</span><span>\u4E60\u60EF <b class="mono">${hab.filter(Boolean).length}/${hab.length}</b></span><span>\u72B6\u6001\u5747\u503C <b class="mono">${avg}</b></span><span>\u8BB0\u5F55 <b class="mono">${past.length}/7</b> \u5929</span></div>`;
@@ -13479,6 +13479,10 @@ var defaultUI = (date2) => ({
   brainQuery: "",
   brainList: false
 });
+// 这一天是不是什么都没记：统计平均值、记录天数时，这样的天直接忽略
+function dayIsBlank(r) {
+  return !(r.done || []).length && (r.habits || []).every((v2) => v2 == null) && (r.questions || []).every((v2) => v2 == null) && r.sleepHours == null && !r.sleepStart && !(r.investments || []).some((x2) => x2.hours > 0) && !(r.journal || []).length && !(r.achievements || []).length && !(r.gratitude || []).length;
+}
 // 复盘页：一天的数据（日期、睡眠、习惯、问题评分、投入、随手记……）
 function makeDayOf(ix) {
   return (x2) => {
