@@ -6488,6 +6488,12 @@ ${line}
       submit();
     }
   }, { capture: true });
+  // 记录面板：点到别处就自动收起（只在点「记录」时出现）
+  view.registerDomEvent(document, "pointerdown", (e) => {
+    if (!open || !root.isConnected) return;
+    if (e.target.closest?.("#capture,#capture-toggle,.hand-popup,.tl-suggest")) return;
+    toggle(false);
+  }, { capture: true });
   view.registerDomEvent(root, "submit", (e) => {
     if (e.target.id === "capture-form") {
       e.preventDefault();
@@ -6698,6 +6704,12 @@ function createMapSearch({ view, plugin }) {
   view.registerDomEvent(root, "pointerdown", (e) => {
     if (!$5("#map").hidden && !e.target.closest("#map,#compass-toggle")) toggleMap(false);
   });
+  // 搜索面板：点到别处就自动收起（只在点指南针时出现）
+  view.registerDomEvent(document, "pointerdown", (e) => {
+    if (!root.isConnected || $5("#search").hidden) return;
+    if (e.target.closest?.("#search,#compass-toggle,.hand-popup")) return;
+    closeSearch();
+  }, { capture: true });
   view.registerDomEvent(root, "input", (e) => {
     if (e.target.id === "global-query") renderSearch(e.target.value);
   });
