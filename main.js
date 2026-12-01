@@ -7408,6 +7408,12 @@ function taskEffortForDay(index,date,now=Date.now()) {
     if(task.date===date&&task.time&&task.endTime&&!scheduleEventsForDay(index,date).some(e=>e.title===task.title&&e.time===task.time&&e.endTime===task.endTime))events.push(task);
     else if(task.status==="done"&&(task.completed||task.date)===date && !(task.title in effort))effort[task.title]=null;
   }
+  // 完成任务时自动记的「待填写」占位：任务后来被重新打开（或改了完成日期），就把这条空占位去掉；已经填了时长的不动
+  for(const [title,value] of Object.entries(effort)){
+    if(value!=null)continue;
+    const owners=[...index.tasks.values()].filter(t=>t.title===title&&!index.examples?.has(t.id));
+    if(owners.length&&!owners.some(t=>t.status==="done"&&(t.completed||t.date)===date))delete effort[title];
+  }
   for(const event of index.events||[])if(event.date===date&&!event.allDay&&event.time&&event.endTime&&!events.some(t=>t.title===event.title&&t.time===event.time&&t.endTime===event.endTime))events.push(event);
   for(const event of events){const duration=sleepDuration(event.time,event.endTime);if(duration!=null&&duration>0)auto[event.title]=(auto[event.title]||0)+duration;}
   const scheduleTitles=new Set();
