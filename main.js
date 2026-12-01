@@ -2486,6 +2486,13 @@ function createThought({ core, r12Art, r14Marine, view }) {
   }
   d.ui.week ??= isoWeek(d.clock.date);
   const goals = createGoals({ core, view, render: () => renderThought() });
+  // 周计划里的任务：点一下任务就在原地展开编辑（名称、日期、项目、清单），改完自动保存
+  let planEditing = null;
+  const planEditor = (t) => {
+    const projects = d.projects.filter((p) => p.id === t.projectId || !["done", "completed"].includes(p.status)), lists = d.lists.filter((l2) => l2.id === t.listId || !l2.archived);
+    const opts = (arr, cur) => `<option value="">\u65E0</option>` + arr.map((x2) => `<option value="${esc(x2.id)}" ${x2.id === cur ? "selected" : ""}>${esc(x2.title)}</option>`).join("");
+    return `<form class="plan-edit" data-plan-edit autocomplete="off"><input class="plan-edit-title" name="title" value="${esc(t.title)}" aria-label="\u4EFB\u52A1\u540D\u79F0" spellcheck="false"><label for="pe-date">\u65E5\u671F</label><input id="pe-date" type="date" name="date" value="${esc(t.date || "")}" aria-label="\u65E5\u671F"><label for="pe-project">\u9879\u76EE</label><select id="pe-project" name="project" aria-label="\u6240\u5C5E\u9879\u76EE">${opts(projects, t.projectId)}</select><label for="pe-list">\u6E05\u5355</label><select id="pe-list" name="list" aria-label="\u6240\u5C5E\u6E05\u5355">${opts(lists, t.listId)}</select></form>`;
+  };
   function renderThought() {
     const night = minutes2() < 360 || minutes2() >= 1140;
     $5("#thought").classList.toggle("night", night);
@@ -2502,7 +2509,7 @@ function createThought({ core, r12Art, r14Marine, view }) {
       const head = date2 ? `<div class="day-number ${isToday ? "now" : ""}">${num2}<small>${wd}${isToday ? " \xB7 \u4ECA\u5929" : ""}</small></div>` : `<div class="unscheduled-icon" aria-hidden="true">${icon("box")}<small>\u672A\u6392\u671F</small></div>`;
       const sum = `<p class="day-sum">${tasks.length ? `<span>${date2 ? future ? "\u8BA1\u5212" : "\u5B8C\u6210 " + done2 + " /" : "\u5F85\u6392"} <b class="mono">${date2 && !future ? tasks.length : tasks.length}</b> \u4EF6</span>` : ""}${hrs ? `<span class="mono">${formatEffortHours(hrs)}h</span>` : ""}</p>`;
       const events = (d.planningEvents.get(date2) || []).map((e) => `<div class="day-event" role="listitem"><span class="mono">${esc(e.time || "\u5168\u5929")}</span>${esc(e.title)}</div>`).join("");
-      const items = tasks.map((t) => `<div class="plan-task ${t.status === "done" ? "done" : ""}" role="listitem" tabindex="0" draggable="true" data-plan="${esc(t.id)}" aria-label="${esc(t.title)}\uFF0C${date2 || "\u672A\u6392\u671F"}\uFF0C\u53EF\u62D6\u52A8"><button type="button" class="pt-mark" data-complete="${esc(t.id)}" draggable="false" aria-pressed="${t.status === "done"}" aria-label="${t.status === "done" ? "重新打开" : "完成"}：${esc(t.title)}" title="${t.status === "done" ? "重新打开任务" : "标记为已完成"}">${t.status === "done" ? "\u2713" : ""}</button><span class="pt-title">${esc(t.title)}${t.date&&t.date<d.clock.date&&!done(t)?`<small class="overdue-original-date">原截止 ${esc(t.date)}</small>`:""}</span>${t.projectId && proj(t.projectId) ? `<small class="pt-project">${esc(proj(t.projectId).title)}</small>` : ""}</div>`).join("");
+      const items = tasks.map((t) => `<div class="plan-task ${t.status === "done" ? "done" : ""}" role="listitem" tabindex="0" draggable="true" data-plan="${esc(t.id)}" aria-label="${esc(t.title)}\uFF0C${date2 || "\u672A\u6392\u671F"}\uFF0C\u53EF\u62D6\u52A8"><button type="button" class="pt-mark" data-complete="${esc(t.id)}" draggable="false" aria-pressed="${t.status === "done"}" aria-label="${t.status === "done" ? "重新打开" : "完成"}：${esc(t.title)}" title="${t.status === "done" ? "重新打开任务" : "标记为已完成"}">${t.status === "done" ? "\u2713" : ""}</button><span class="pt-title">${esc(t.title)}${t.date&&t.date<d.clock.date&&!done(t)?`<small class="overdue-original-date">原截止 ${esc(t.date)}</small>`:""}</span>${t.projectId && proj(t.projectId) ? `<small class="pt-project">${esc(proj(t.projectId).title)}</small>` : ""}</div>${t === planEditing ? planEditor(t) : ""}`).join("");
       const foot = habits ? `<div class="day-foot" aria-label="\u4E60\u60EF">${habits.map((v2, hi) => { const hb = d.habits[hi]; return `<i class="${v2 === null ? "is-null" : v2 ? "is-on" : "is-off"}" role="button" tabindex="0" data-day-habit="${date2}|${esc(hb?.id || "")}" aria-label="${esc(hb?.name || "\u4E60\u60EF")}\uFF1A${v2 === null ? "\u672A\u8BB0\u5F55" : v2 ? "\u5B8C\u6210" : "\u672A\u5B8C\u6210"}\uFF0C\u70B9\u4E00\u4E0B\u5207\u6362" title="${esc(hb?.name || "")}"></i>`; }).join("")}</div>` : "";
       return `<div class="day-column ${isToday ? "is-today" : ""} ${future ? "is-future" : ""}" role="list" data-drop="${date2 || ""}" aria-label="${date2 || "\u672A\u6392\u671F"}">${head}${sum}${events}${items}${foot}<div class="day-add-divider"></div><button type="button" class="day-empty-new" data-day-new="${date2 || ""}" aria-label="\u5728${date2 ? num2 + "\u65E5" : "\u672A\u6392\u671F"}\u8BB0\u4E00\u4EF6\u4EFB\u52A1" title="\u5728\u8FD9\u5929\u8BB0\u4E00\u4EF6\u4EFB\u52A1"><span aria-hidden="true">+</span></button></div>`;
     }).join("");
@@ -3308,6 +3315,42 @@ function createThought({ core, r12Art, r14Marine, view }) {
     if (!undo) return;
     view.frame?.feedback(t.title, undo, wasDone ? "circle" : "check");
     renderThought();
+  }, true);
+  const togglePlanEdit = (row) => {
+    const t = d.tasks.find((x2) => x2.id === row.dataset.plan);
+    if (!t) return;
+    planEditing = planEditing === t ? null : t;
+    renderThought();
+    if (planEditing) $5("#thought .plan-edit .plan-edit-title")?.focus();
+  };
+  HOST.addEventListener("click", (e) => {
+    const row = e.target.closest?.("#thought .plan-task[data-plan]");
+    if (!row || e.target.closest(".pt-mark")) return;
+    togglePlanEdit(row);
+  });
+  HOST.addEventListener("keydown", (e) => {
+    const field = e.target.closest?.("#thought .plan-edit");
+    if (field) {
+      if (e.isComposing) return;
+      if (e.key === "Enter" && e.target.matches("input")) { e.preventDefault(); e.target.blur(); }
+      else if (e.key === "Escape") { e.preventDefault(); planEditing = null; renderThought(); }
+      return;
+    }
+    const row = e.target.matches?.("#thought .plan-task[data-plan]") ? e.target : null;
+    if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); togglePlanEdit(row); }
+  });
+  HOST.addEventListener("change", (e) => {
+    const el = e.target.closest?.("#thought .plan-edit [name]"), t = planEditing;
+    if (!el || !t) return;
+    if (el.name === "title") {
+      const v2 = el.value.trim().replace(/\s+/g, " ");
+      if (!v2 || v2 === t.title) { el.value = t.title; return; }
+      t.title = v2;
+    } else if (el.name === "date") t.date = /^\d{4}-\d{2}-\d{2}$/.test(el.value) ? el.value : null;
+    else if (el.name === "project") t.projectId = el.value || null;
+    else if (el.name === "list") t.listId = el.value || null;
+    update();
+    view.lower?.touch?.();
   }, true);
   const dropColumn = (target) => target?.closest?.("#thought .day-column[data-drop]");
   function indicateDrop(col) {
