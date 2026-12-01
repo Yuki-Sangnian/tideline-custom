@@ -4311,3 +4311,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .compass-root .goal-planned-input:focus{border-bottom-color:var(--ink)}
 .compass-root .goal-planned-wrap:focus-within{border-bottom-color:var(--ink)}
 .compass-root .goal-planned-unit{color:var(--secondary);font-size:.95em}
+
+/* 复盘「日」：这一天什么都没记时，整页印一句水印 */
+.compass-root #review .log-day.is-blank-day > *:not(.log-watermark){position:relative;z-index:1}
+.compass-root #review .log-day .log-watermark{position:sticky;top:0;height:0;overflow:visible;z-index:0;pointer-events:none;user-select:none}
+.compass-root #review .log-day .log-watermark span{position:absolute;left:0;right:0;top:250px;text-align:center;transform:rotate(-7deg);font-family:var(--review-handwriting,"Xingkai SC","STXingkai","Kaiti SC",cursive);font-size:34px;line-height:1.5;letter-spacing:.12em;color:var(--ink);opacity:.14;white-space:nowrap}
