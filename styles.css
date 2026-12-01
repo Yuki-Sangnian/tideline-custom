@@ -4320,8 +4320,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .compass-root #review .log-day .log-watermark span b:first-child{align-self:flex-start;margin-left:2%}
 .compass-root #review .log-day .log-watermark span b:last-child{align-self:flex-end;margin-right:4%}
 
-/* 周计划里点任务：就地编辑名称、日期、项目、清单 */
-.compass-root #thought .plan-edit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin:-10px 0 18px;padding:8px 0 10px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);font-size:12px;color:var(--secondary);cursor:auto}
-.compass-root #thought .plan-edit input,.compass-root #thought .plan-edit select{min-width:0;width:100%;font:inherit;font-size:13px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:2px 0;outline:none;box-shadow:none;height:auto;min-height:0}
-.compass-root #thought .plan-edit input:focus,.compass-root #thought .plan-edit select:focus{border-bottom-color:var(--ink)}
-.compass-root #thought .plan-edit .plan-edit-title{grid-column:1/-1;font-size:14px;line-height:1.5}
+/* 周计划里点任务：名称就地改，日期 / 项目 / 清单在任务旁边的小卡片里改 */
+.compass-root #thought .plan-task.is-editing{cursor:text}
+.compass-root #thought .pt-title-text[data-plan-title]{outline:none;border-bottom:1px solid var(--ink);padding-bottom:1px;cursor:text;user-select:text;-webkit-user-select:text}
+.compass-root #thought .plan-card{position:absolute;z-index:20;box-sizing:border-box;width:208px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;padding:12px 14px 14px;background:var(--paper,#f1f1ee);font-size:12px;color:var(--secondary)}
+.compass-root #thought .plan-card input,.compass-root #thought .plan-card select{min-width:0;width:100%;font:inherit;font-size:13px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:2px 0;outline:none;box-shadow:none;height:auto;min-height:0}
+.compass-root #thought .plan-card input:focus,.compass-root #thought .plan-card select:focus{border-bottom-color:var(--ink)}
